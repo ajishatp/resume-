@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ATS Resume Checker — Upload your PDF resume and get an ATS score out of 100 with section analysis, strengths, weaknesses, and improvement tips." />
+  <title>ATS Resume Checker — ResumeATS Pro</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- pdf.js reads the PDF file in the browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon">📄</div>
+        <span class="nav-brand-text">ResumeATS Pro</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">🏠 Home</a></li>
+        <li><a href="ats.html" class="active">📊 ATS Checker</a></li>
+        <li><a href="job-match.html">🎯 Job Match</a></li>
+      </ul>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <!-- ===================== END NAVIGATION ===================== -->
+
+
+  <!-- ===================== PAGE HEADER ===================== -->
+  <div class="page-hero">
+    <div class="badge">📊 ATS Resume Checker</div>
+    <h1>Check Your <span>ATS Score</span></h1>
+    <p>Upload your PDF resume. We'll analyze it in seconds and tell you exactly what ATS systems look for.</p>
+  </div>
+  <!-- ===================== END HEADER ===================== -->
+
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <div class="main-container">
+
+    <!-- ---- UPLOAD CARD ---- -->
+    <!-- This card lets the user select their PDF resume -->
+    <div class="card" id="uploadCard">
+      <div class="card-title">
+        <span class="icon">📤</span> Upload Your Resume
+      </div>
+      <div class="card-subtitle">Only PDF files are supported. Your file stays in your browser — nothing is uploaded.</div>
+
+      <!-- Drop zone — clicking it opens file picker; dragging also works -->
+      <div class="upload-zone" id="atsUploadZone">
+        <!-- Hidden file input inside the zone (covers the whole area) -->
+        <input
+          type="file"
+          id="atsFileInput"
+          accept="application/pdf"
+          aria-label="Upload PDF Resume"
+        />
+        <span class="upload-icon">📄</span>
+        <div class="upload-title">Drop your PDF here or click to browse</div>
+        <div class="upload-hint">Supports <span>PDF format</span> only &nbsp;·&nbsp; Max recommended size: 5 MB</div>
+      </div>
+
+      <!-- Shows file name + size after a file is chosen -->
+      <div class="file-info" id="atsFileInfo">
+        <span class="file-info-icon">✅</span>
+        <span class="file-info-name" id="atsFileName">resume.pdf</span>
+        <span class="file-info-size" id="atsFileSize">—</span>
+      </div>
+
+      <!-- Analyze button — triggers the ATS check -->
+      <button
+        class="btn btn-primary btn-full"
+        id="atsAnalyzeBtn"
+        style="margin-top: 20px;"
+        onclick="runATSCheck()"
+      >
+        ⚡ Analyze Resume
+      </button>
+    </div>
+    <!-- ---- END UPLOAD CARD ---- -->
+
+
+    <!-- ---- LOADING INDICATOR (shown while processing) ---- -->
+    <div class="loader-wrap" id="atsLoader">
+      <div class="spinner"></div>
+      <div class="loader-text">Reading PDF and calculating your ATS score…</div>
+    </div>
+
+
+    <!-- ---- RESULTS SECTION (hidden until analysis runs) ---- -->
+    <!-- All result cards are inside this div and revealed after analysis -->
+    <div class="results-area" id="atsResults">
+
+      <!-- ~~~ ATS SCORE RING ~~~ -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🏆</span> Your ATS Score</div>
+        <div class="card-subtitle">Score based on resume structure, keywords, and content quality</div>
+
+        <div class="score-section">
+          <!-- SVG ring animation — the circle fills up to show the score -->
+          <div class="score-ring">
+            <svg width="160" height="160" viewBox="0 0 160 160" id="atsScoreSVG">
+              <!-- Background track circle -->
+              <circle class="score-ring-track" cx="80" cy="80" r="60" />
+              <!-- Animated fill circle — stroke-dashoffset changes with score -->
+              <circle class="score-ring-fill" cx="80" cy="80" r="60" id="atsScoreRingFill" />
+            </svg>
+            <!-- Score number shown in center -->
+            <div class="score-number" id="atsScoreNumber">0</div>
+            <div class="score-label">out of 100</div>
+          </div>
+
+          <div class="score-title">ATS Compatibility Score</div>
+          <!-- Grade badge (Excellent / Good / Average / Needs Work) -->
+          <div class="score-grade" id="atsScoreGrade">—</div>
+        </div>
+
+        <!-- Word count info -->
+        <p id="atsWordCount" style="text-align:center;font-size:0.83rem;color:var(--text-muted);margin-top:8px;"></p>
+      </div>
+
+      <!-- ~~~ SECTION CHECKLIST ~~~ -->
+      <!-- Shows which resume sections were detected -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🔍</span> Section Detection</div>
+        <div class="card-subtitle">Required sections detected in your resume</div>
+
+        <div class="section-checks" id="atsSectionChecks">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- ~~~ STRENGTHS / WEAKNESSES / SUGGESTIONS ~~~ -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Detailed Analysis</div>
+        <div class="card-subtitle">Review what's working well and what needs improvement</div>
+
+        <div class="insight-grid">
+
+          <!-- STRENGTHS block -->
+          <div class="insight-block strength">
+            <div class="insight-heading">💪 Strengths</div>
+            <ul class="insight-list" id="atsStrengths">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <!-- WEAKNESSES block -->
+          <div class="insight-block weakness">
+            <div class="insight-heading">⚠️ Weaknesses</div>
+            <ul class="insight-list" id="atsWeaknesses">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+        </div>
+
+        <hr class="section-divider" />
+
+        <!-- SUGGESTIONS block (full width) -->
+        <div class="insight-block suggestion">
+          <div class="insight-heading">💡 Suggestions for Improvement</div>
+          <ul class="insight-list" id="atsSuggestions">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- ~~~ TRY JOB MATCH ~~~ -->
+      <div class="card" style="text-align:center;background:var(--gradient-card);">
+        <div style="font-size:2rem;margin-bottom:12px;">🎯</div>
+        <div class="card-title" style="justify-content:center;">Want to check a specific job?</div>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:8px auto 20px;max-width:400px;">
+          Use the Job Match Analyzer to compare your resume with a specific job description
+          and find missing keywords.
+        </p>
+        <a href="job-match.html" class="btn btn-primary">Go to Job Match Analyzer →</a>
+      </div>
+
+    </div>
+    <!-- ---- END RESULTS SECTION ---- -->
+
+  </div>
+  <!-- ===================== END MAIN CONTENT ===================== -->
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <p>ResumeATS Pro &nbsp;|&nbsp; Your resume never leaves your device &nbsp;|&nbsp; Built with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+
+  <!-- ===================== PAGE SCRIPTS ===================== -->
+  <!-- Load shared logic first -->
+  <script src="script.js"></script>
+
+  <script>
+    // ---- Setup file upload zone behavior ----
+    // Connects the drag-and-drop zone with the hidden file input
+    setupFileUpload('atsFileInput', 'atsUploadZone', 'atsFileInfo', 'atsFileName', 'atsFileSize');
+
+    /**
+     * runATSCheck()
+     * Main function called when user clicks "Analyze Resume".
+     * Steps:
+     *   1. Get the uploaded PDF file
+     *   2. Extract text from the PDF
+     *   3. Calculate ATS score
+     *   4. Update all result UI elements
+     */
+    async function runATSCheck() {
+      // 1. Make sure a file was selected
+      const input = document.getElementById('atsFileInput');
+      if (!input.files || input.files.length === 0) {
+        alert('Please select a PDF resume first!');
+        return;
+      }
+
+      const file = input.files[0];
+
+      // Check it's actually a PDF
+      if (file.type !== 'application/pdf') {
+        alert('Please upload a valid PDF file.');
+        return;
+      }
+
+      // 2. Show loader, scroll to it
+      document.getElementById('atsResults').classList.remove('show');
+      showLoader('atsLoader');
+      document.getElementById('atsLoader').scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        // 3. Extract text from the PDF using pdf.js (from script.js)
+        const resumeText = await extractTextFromPDF(file);
+
+        if (!resumeText || resumeText.trim().length < 50) {
+          hideLoader('atsLoader');
+          alert('Could not extract enough text from this PDF. Make sure it\'s not a scanned/image-only PDF.');
+          return;
+        }
+
+        // 4. Calculate ATS score (from script.js)
+        const result = calculateATSScore(resumeText);
+
+        // --- Update UI with results ---
+
+        // Score ring and number
+        const { colorClass, scoreLabel } = animateScoreRing(
+          result.score,
+          'atsScoreSVG',
+          document.getElementById('atsScoreNumber')
+        );
+
+        // Grade badge
+        const gradeEl = document.getElementById('atsScoreGrade');
+        const gradeMap = {
+          'score-excellent': ['grade-excellent', 'Excellent'],
+          'score-good':      ['grade-good',      'Good'],
+          'score-average':   ['grade-average',   'Average'],
+          'score-poor':      ['grade-poor',       'Needs Work']
+        };
+        gradeEl.textContent  = gradeMap[colorClass][1];
+        gradeEl.className    = 'score-grade ' + gradeMap[colorClass][0];
+
+        // Word count
+        document.getElementById('atsWordCount').textContent =
+          `Word count: ${result.wordCount} words`;
+
+        // Section checklist
+        renderSectionChecks(result.sections, 'atsSectionChecks');
+
+        // Strengths, Weaknesses, Suggestions
+        renderInsightList(result.strengths,   'atsStrengths');
+        renderInsightList(result.weaknesses,  'atsWeaknesses');
+        renderInsightList(result.suggestions, 'atsSuggestions');
+
+        // Hide loader, show results
+        hideLoader('atsLoader');
+        showResults('atsResults');
+
+        // Scroll to results
+        document.getElementById('atsResults').scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        hideLoader('atsLoader');
+        console.error('ATS analysis error:', err);
+        alert('Error reading PDF: ' + err.message + '\n\nMake sure the PDF is not password-protected.');
+      }
+    }
+  </script>
+  <!-- ===================== END PAGE SCRIPTS ===================== -->
+
+</body>
+</html>

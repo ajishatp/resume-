@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Basic SEO and meta tags -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Free Resume ATS Checker & Job Match Analyzer — Check your ATS score and match your resume with job descriptions instantly in the browser." />
+  <title>Resume ATS Checker & Job Match Analyzer</title>
+
+  <!-- Our shared stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- pdf.js CDN — needed to read PDF files in the browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <nav class="navbar">
+    <div class="nav-container">
+
+      <!-- Brand / Logo -->
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon">📄</div>
+        <span class="nav-brand-text">ResumeATS Pro</span>
+      </a>
+
+      <!-- Navigation Links (hidden on mobile, shown via toggle) -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">🏠 Home</a></li>
+        <li><a href="ats.html">📊 ATS Checker</a></li>
+        <li><a href="job-match.html">🎯 Job Match</a></li>
+      </ul>
+
+      <!-- Hamburger button for mobile -->
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+  <!-- ===================== END NAVIGATION ===================== -->
+
+
+  <!-- ===================== HERO SECTION ===================== -->
+  <section class="page-hero" style="padding: 80px 2rem 50px; max-width: 800px;">
+    <div class="badge">✨ 100% Free — No Signup Required</div>
+    <h1>
+      Make Your Resume <span>ATS-Ready</span><br/>
+      in Seconds
+    </h1>
+    <p>
+      Upload your PDF resume, get an instant ATS score, detect missing sections,
+      and analyze how well your resume matches any job description — all in your browser.
+      No data is sent to any server.
+    </p>
+
+    <!-- Call-to-action buttons -->
+    <div class="cta-area">
+      <a href="ats.html" class="btn btn-primary">
+        📊 Check ATS Score
+      </a>
+      <a href="job-match.html" class="btn-outline">
+        🎯 Analyze Job Match
+      </a>
+    </div>
+  </section>
+  <!-- ===================== END HERO ===================== -->
+
+
+  <!-- ===================== FEATURE CARDS ===================== -->
+  <!-- These cards explain what the app does -->
+  <div class="feature-grid">
+
+    <div class="feature-card fade-in">
+      <div class="feature-icon">📊</div>
+      <h3>ATS Score</h3>
+      <p>Get a detailed score out of 100 based on your resume's structure, keywords, and completeness.</p>
+    </div>
+
+    <div class="feature-card fade-in" style="animation-delay: 0.1s;">
+      <div class="feature-icon">🔍</div>
+      <h3>Section Analysis</h3>
+      <p>Instantly detect if your resume includes Contact, Education, Skills, Projects, and Experience.</p>
+    </div>
+
+    <div class="feature-card fade-in" style="animation-delay: 0.2s;">
+      <div class="feature-icon">🎯</div>
+      <h3>Job Match</h3>
+      <p>Compare your resume with a job description and see the exact keywords you're missing.</p>
+    </div>
+
+    <div class="feature-card fade-in" style="animation-delay: 0.3s;">
+      <div class="feature-icon">🔒</div>
+      <h3>100% Private</h3>
+      <p>Everything runs in your browser. Your resume is never uploaded to any server.</p>
+    </div>
+
+  </div>
+  <!-- ===================== END FEATURE CARDS ===================== -->
+
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <div class="main-container">
+    <div class="card fade-in">
+      <div class="card-title"><span class="icon">⚡</span> How It Works</div>
+      <div class="card-subtitle">Three simple steps to optimize your resume</div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:8px;">
+
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">📤</div>
+          <div style="font-weight:700;margin-bottom:6px;">1. Upload Resume</div>
+          <div style="font-size:0.83rem;color:var(--text-secondary);">Upload your PDF resume — it stays 100% in your browser</div>
+        </div>
+
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">⚙️</div>
+          <div style="font-weight:700;margin-bottom:6px;">2. Instant Analysis</div>
+          <div style="font-size:0.83rem;color:var(--text-secondary);">JavaScript reads your resume and checks it against ATS criteria</div>
+        </div>
+
+        <div style="text-align:center;padding:20px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">📈</div>
+          <div style="font-weight:700;margin-bottom:6px;">3. Get Results</div>
+          <div style="font-size:0.83rem;color:var(--text-secondary);">View your score, strengths, weaknesses, and actionable tips</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- ===================== END HOW IT WORKS ===================== -->
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <p>
+      Built with ❤️ using plain HTML, CSS &amp; JavaScript &nbsp;|&nbsp;
+      <a href="ats.html">ATS Checker</a> &nbsp;|&nbsp;
+      <a href="job-match.html">Job Match</a>
+    </p>
+    <p style="margin-top:6px;">Your resume never leaves your device. All processing happens in-browser.</p>
+  </footer>
+  <!-- ===================== END FOOTER ===================== -->
+
+
+  <!-- Our shared JS file -->
+  <script src="script.js"></script>
+
+</body>
+</html>

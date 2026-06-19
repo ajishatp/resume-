@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Job Match Analyzer — Upload your resume, paste a job description, and instantly see your match percentage, missing keywords, and recommended skills." />
+  <title>Job Match Analyzer — ResumeATS Pro</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- pdf.js for reading PDF resumes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION BAR ===================== -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-icon">📄</div>
+        <span class="nav-brand-text">ResumeATS Pro</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">🏠 Home</a></li>
+        <li><a href="ats.html">📊 ATS Checker</a></li>
+        <li><a href="job-match.html" class="active">🎯 Job Match</a></li>
+      </ul>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <!-- ===================== END NAVIGATION ===================== -->
+
+
+  <!-- ===================== PAGE HEADER ===================== -->
+  <div class="page-hero">
+    <div class="badge">🎯 Job Match Analyzer</div>
+    <h1>Match Your Resume to <span>Any Job</span></h1>
+    <p>
+      Paste a job description, upload your resume, and instantly see how well you match —
+      with missing keywords and personalized suggestions.
+    </p>
+  </div>
+  <!-- ===================== END HEADER ===================== -->
+
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <div class="main-container">
+
+    <!-- ---- INPUT CARD ---- -->
+    <!-- Two inputs: PDF resume upload + job description textarea -->
+    <div class="card" id="jmInputCard">
+      <div class="card-title"><span class="icon">📋</span> Input Your Details</div>
+      <div class="card-subtitle">Upload your resume and paste the job description you want to apply for</div>
+
+      <!-- Step 1: Resume Upload -->
+      <div style="margin-bottom: 28px;">
+        <label class="textarea-label">📄 Step 1 — Upload Resume (PDF)</label>
+
+        <div class="upload-zone" id="jmUploadZone">
+          <input
+            type="file"
+            id="jmFileInput"
+            accept="application/pdf"
+            aria-label="Upload PDF Resume for Job Match"
+          />
+          <span class="upload-icon">📄</span>
+          <div class="upload-title">Drop your PDF here or click to browse</div>
+          <div class="upload-hint">PDF only &nbsp;·&nbsp; Stays in your browser</div>
+        </div>
+
+        <!-- File info shown after selection -->
+        <div class="file-info" id="jmFileInfo">
+          <span class="file-info-icon">✅</span>
+          <span class="file-info-name" id="jmFileName">resume.pdf</span>
+          <span class="file-info-size" id="jmFileSize">—</span>
+        </div>
+      </div>
+
+      <!-- Step 2: Job Description Textarea -->
+      <div>
+        <label class="textarea-label" for="jmJobDescription">
+          📝 Step 2 — Paste Job Description
+        </label>
+        <textarea
+          id="jmJobDescription"
+          placeholder="Paste the full job description here…
+
+Example:
+We are looking for a Software Engineer with experience in:
+- React.js and Node.js
+- REST API development
+- SQL and NoSQL databases
+- Git version control
+- Problem-solving and communication skills"
+          rows="12"
+          aria-label="Job Description"
+        ></textarea>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
+          Tip: Paste the complete job description for the most accurate keyword matching.
+        </div>
+      </div>
+
+      <!-- Analyze button -->
+      <button
+        class="btn btn-primary btn-full"
+        id="jmAnalyzeBtn"
+        style="margin-top: 24px;"
+        onclick="runJobMatch()"
+      >
+        🎯 Analyze Job Match
+      </button>
+    </div>
+    <!-- ---- END INPUT CARD ---- -->
+
+
+    <!-- ---- LOADING INDICATOR ---- -->
+    <div class="loader-wrap" id="jmLoader">
+      <div class="spinner"></div>
+      <div class="loader-text">Comparing your resume with the job description…</div>
+    </div>
+
+
+    <!-- ---- RESULTS SECTION (hidden until analyzed) ---- -->
+    <div class="results-area" id="jmResults">
+
+      <!-- ~~~ MATCH PERCENTAGE ~~~ -->
+      <!-- Big percentage number + progress bar -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> Match Analysis</div>
+        <div class="card-subtitle">How well your resume aligns with this job description</div>
+
+        <div class="match-section">
+          <!-- Large animated percentage display -->
+          <div class="match-percentage" id="jmMatchPercent">0%</div>
+          <div class="match-label">Job Match Score</div>
+
+          <!-- Horizontal progress bar -->
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="jmProgressBar"></div>
+          </div>
+
+          <!-- Interpretation message -->
+          <p id="jmMatchMessage" style="margin-top:16px;font-size:0.88rem;color:var(--text-secondary);"></p>
+        </div>
+
+        <!-- Keyword counts summary -->
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding-top:8px;">
+          <div style="text-align:center;padding:16px 24px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-md);">
+            <div style="font-size:1.6rem;font-weight:800;color:var(--accent-green);" id="jmMatchedCount">0</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;">Matched Keywords</div>
+          </div>
+          <div style="text-align:center;padding:16px 24px;background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-md);">
+            <div style="font-size:1.6rem;font-weight:800;color:var(--accent-red);" id="jmMissingCount">0</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;">Missing Keywords</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ~~~ MATCHED KEYWORDS ~~~ -->
+      <!-- Keywords that appear in both resume and job description -->
+      <div class="card">
+        <div class="card-title"><span class="icon">✅</span> Matched Keywords</div>
+        <div class="card-subtitle">These keywords from the job description were found in your resume — great job!</div>
+        <div class="tag-cloud" id="jmMatchedTags">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ~~~ MISSING KEYWORDS ~~~ -->
+      <!-- Keywords from job description NOT found in resume -->
+      <div class="card">
+        <div class="card-title"><span class="icon">❌</span> Missing Keywords</div>
+        <div class="card-subtitle">These job description keywords are missing from your resume — consider adding them</div>
+        <div class="tag-cloud" id="jmMissingTags">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ~~~ RECOMMENDED SKILLS ~~~ -->
+      <!-- A curated subset of missing keywords that are likely skills/tools -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🚀</span> Recommended Skills to Add</div>
+        <div class="card-subtitle">These technical skills from the job posting are not in your resume — consider learning or highlighting them</div>
+        <div class="tag-cloud" id="jmRecommendedTags">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ~~~ IMPROVEMENT SUGGESTIONS ~~~ -->
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> How to Improve Your Match</div>
+        <div class="card-subtitle">Actionable steps to get your resume closer to 100% match</div>
+
+        <ul class="insight-list" id="jmSuggestions" style="padding-left: 8px;">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+      <!-- ~~~ TRY ATS CHECKER ~~~ -->
+      <div class="card" style="text-align:center;background:var(--gradient-card);">
+        <div style="font-size:2rem;margin-bottom:12px;">📊</div>
+        <div class="card-title" style="justify-content:center;">Also check your overall ATS score</div>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:8px auto 20px;max-width:420px;">
+          The ATS Checker analyzes your resume's structure and gives you a comprehensive score
+          with section-by-section feedback.
+        </p>
+        <a href="ats.html" class="btn btn-primary">Go to ATS Checker →</a>
+      </div>
+
+    </div>
+    <!-- ---- END RESULTS SECTION ---- -->
+
+  </div>
+  <!-- ===================== END MAIN CONTENT ===================== -->
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <p>ResumeATS Pro &nbsp;|&nbsp; Your resume never leaves your device &nbsp;|&nbsp; Built with HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+
+  <!-- ===================== PAGE SCRIPTS ===================== -->
+  <script src="script.js"></script>
+
+  <script>
+    // ---- Set up drag-and-drop file upload ----
+    setupFileUpload('jmFileInput', 'jmUploadZone', 'jmFileInfo', 'jmFileName', 'jmFileSize');
+
+    /**
+     * runJobMatch()
+     * Called when user clicks "Analyze Job Match".
+     * Steps:
+     *   1. Validate inputs (file + job description text)
+     *   2. Extract text from the PDF resume
+     *   3. Run keyword comparison between resume and job description
+     *   4. Update all result UI elements
+     */
+    async function runJobMatch() {
+      // 1a. Check PDF file
+      const input = document.getElementById('jmFileInput');
+      if (!input.files || input.files.length === 0) {
+        alert('Please upload your PDF resume first!');
+        return;
+      }
+
+      // 1b. Check job description
+      const jobText = document.getElementById('jmJobDescription').value.trim();
+      if (jobText.length < 50) {
+        alert('Please paste a job description (at least 50 characters) to compare against.');
+        return;
+      }
+
+      const file = input.files[0];
+
+      // Show loading spinner
+      document.getElementById('jmResults').classList.remove('show');
+      showLoader('jmLoader');
+      document.getElementById('jmLoader').scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        // 2. Extract text from PDF (from script.js)
+        const resumeText = await extractTextFromPDF(file);
+
+        if (!resumeText || resumeText.trim().length < 50) {
+          hideLoader('jmLoader');
+          alert('Could not extract text from this PDF. Try a different file or ensure it is not an image-only scan.');
+          return;
+        }
+
+        // 3. Run job match analysis (from script.js)
+        const result = analyzeJobMatch(resumeText, jobText);
+
+        // --- Update UI ---
+
+        // Match percentage (animated count-up)
+        const percentEl = document.getElementById('jmMatchPercent');
+        animateCounter(percentEl, 0, result.matchPercent, 1500);
+        // We update the text suffix after animation
+        setTimeout(() => { percentEl.textContent = result.matchPercent + '%'; }, 1550);
+
+        // Progress bar animation
+        animateProgressBar(result.matchPercent, 'jmProgressBar');
+
+        // Match message
+        let matchMsg = '';
+        if (result.matchPercent >= 80)      matchMsg = '🟢 Excellent match! Your resume is well-aligned with this role.';
+        else if (result.matchPercent >= 60)  matchMsg = '🟡 Good match. A few more targeted keywords will make it stronger.';
+        else if (result.matchPercent >= 40)  matchMsg = '🟠 Moderate match. Review the missing keywords and update your resume.';
+        else                                  matchMsg = '🔴 Low match. Significantly tailor your resume for this job.';
+        document.getElementById('jmMatchMessage').textContent = matchMsg;
+
+        // Keyword counts
+        document.getElementById('jmMatchedCount').textContent = result.matched.length;
+        document.getElementById('jmMissingCount').textContent = result.missing.length;
+
+        // Keyword tag clouds
+        renderTagCloud(result.matched,     'jmMatchedTags',     'tag-present');
+        renderTagCloud(result.missing,     'jmMissingTags',     'tag-missing');
+        renderTagCloud(result.recommended, 'jmRecommendedTags', 'tag-skill');
+
+        // Suggestions list (reuse renderInsightList from script.js)
+        renderInsightList(result.suggestions, 'jmSuggestions');
+
+        // Show results, hide loader
+        hideLoader('jmLoader');
+        showResults('jmResults');
+        document.getElementById('jmResults').scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        hideLoader('jmLoader');
+        console.error('Job match error:', err);
+        alert('Error reading PDF: ' + err.message);
+      }
+    }
+  </script>
+  <!-- ===================== END PAGE SCRIPTS ===================== -->
+
+</body>
+</html>
